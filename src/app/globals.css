@@ -1556,8 +1556,8 @@ textarea:focus-visible {
 
 .site-footer-groups {
   display: grid;
-  gap: clamp(16px, 3vw, 40px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 32px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .site-footer-group {
@@ -1642,6 +1642,17 @@ textarea:focus-visible {
   padding: 0 12px;
 }
 
+.info-nav-link {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.info-nav-link:hover {
+  color: var(--ink);
+}
+
 .info-content {
   margin: 0 auto;
   max-width: 760px;
@@ -1706,9 +1717,14 @@ textarea:focus-visible {
   margin: 0 0 12px;
 }
 
-.info-body ul {
+.info-body ul,
+.info-body ol {
   color: var(--muted);
   padding-left: 21px;
+}
+
+.info-body li + li {
+  margin-top: 5px;
 }
 
 .info-body a {
@@ -1785,6 +1801,47 @@ textarea:focus-visible {
   color: var(--muted);
   font-size: 11px;
   text-decoration: none;
+}
+
+.doc-grid {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 4px 0 6px;
+}
+
+.doc-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  text-decoration: none;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.doc-card:hover {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+}
+
+.doc-card strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.info-body .doc-card span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.info-body .guide-note a {
+  color: var(--accent-ink);
 }
 
 .modal-backdrop {
@@ -2423,4 +2480,13 @@ textarea:focus-visible {
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
   transition-duration: 0.01ms !important;
+}
+
+@media (max-width: 700px) {
+  .site-footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .info-header nav .info-nav-link { display: none; }
+  .doc-grid { grid-template-columns: 1fr; }
 }

@@ -1,19 +1,31 @@
 import Link from "next/link";
 
+const REPO_URL = "https://github.com/EldrexDelosReyesBula/scripta";
+
 const linkGroups = [
   {
     title: "Writing",
     links: [
       { href: "/?view=editor", label: "Open the desk" },
       { href: "/guide", label: "Markdown guide" },
+      { href: "/help", label: "Help & FAQ" },
     ],
   },
   {
     title: "Resources",
     links: [
       { href: "/guide#history", label: "Revision history" },
-      { href: "/guide#trash", label: "Trash and recovery" },
+      { href: "/guide#images", label: "Images & diagrams" },
       { href: "/guide#exports", label: "Exporting" },
+    ],
+  },
+  {
+    title: "Community",
+    links: [
+      { href: "/docs", label: "Documentation" },
+      { href: "/contributing", label: "Contributing" },
+      { href: `${REPO_URL}/blob/main/CHANGELOG.md`, label: "Changelog", external: true },
+      { href: REPO_URL, label: "GitHub", external: true },
     ],
   },
   {
@@ -21,6 +33,8 @@ const linkGroups = [
     links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
+      { href: `${REPO_URL}/blob/main/SECURITY.md`, label: "Security", external: true },
+      { href: `${REPO_URL}/blob/main/LICENSE`, label: "License", external: true },
     ],
   },
 ];
@@ -40,16 +54,22 @@ export default function SiteFooter() {
           {linkGroups.map((group) => (
             <div className="site-footer-group" key={group.title}>
               <h2>{group.title}</h2>
-              {group.links.map((link) => (
-                <Link href={link.href} key={link.href}>{link.label}</Link>
-              ))}
+              {group.links.map((link) =>
+                link.external ? (
+                  <a href={link.href} key={link.href} target="_blank" rel="noreferrer">
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link href={link.href} key={link.href}>{link.label}</Link>
+                ),
+              )}
             </div>
           ))}
         </nav>
       </div>
       <div className="site-footer-wordmark" aria-hidden="true">Scripta</div>
       <div className="site-footer-bottom">
-        <span>© 2026 Scripta · Made for writing.</span>
+        <span>© 2026 Scripta · Open source under the MIT License.</span>
         <span>Local-first by design.</span>
       </div>
     </footer>

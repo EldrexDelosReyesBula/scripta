@@ -5,6 +5,17 @@ All notable changes to **Scripta** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Web documentation hub (`/docs`), Help & FAQ (`/help`), and contributor overview (`/contributing`).
+- Expanded writer guide covering split view, formatting toolbar, images, diagrams, inline changes, history, and exports.
+- Contributor docs: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, and `docs/` architecture, development, testing, and roadmap guides.
+- GitHub issue templates and pull request template.
+- README rewritten as a project overview with links to user and contributor docs.
+- Footer navigation expanded with help, docs, contributing, and open source links.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

@@ -10,6 +10,9 @@ export default function InfoLayout({ eyebrow, title, description, children }) {
           <span>Scripta</span>
         </Link>
         <nav aria-label="Page actions">
+          <Link className="info-nav-link" href="/guide">Guide</Link>
+          <Link className="info-nav-link" href="/help">Help</Link>
+          <Link className="info-nav-link" href="/docs">Docs</Link>
           <Link className="button button-primary" href="/">Open the desk</Link>
         </nav>
       </header>
