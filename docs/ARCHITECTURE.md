@@ -9,8 +9,12 @@ core rule is simple: writing stays on the user's device.
 - **Editor screen** — `src/app/HomeClient.jsx` is the client component for the
   writing desk: document list, editor modes, autosave, revision history, Trash,
   preferences, and exports.
-- **Static info pages** — `src/app/guide`, `docs`, `help`, `contributing`,
-  `privacy`, and `terms` render through `src/app/components/InfoLayout.jsx`.
+- **Static info pages** — `src/app/guide`, `help`, `contributing`, `privacy`,
+  and `terms` render through `src/app/components/InfoLayout.jsx`.
+- **Rendered docs** — `src/app/changelog/page.jsx` and
+  `src/app/docs/[slug]/page.jsx` read Markdown files from the repository at
+  build time, strip the duplicated title, and render them with
+  `src/app/components/DocMarkdown.jsx`. Each page keeps a View on GitHub link.
 - **Editor helpers** — `src/editor/` contains preview rendering, Mermaid
   diagrams, formatting toolbar, image dialog, and inline change popovers.
 - **Pure logic** — `lib/` contains testable logic with no React dependency.
@@ -36,8 +40,11 @@ first run.
 | --- | --- |
 | `/` | Landing page or editor (`?view=editor`) |
 | `/guide` | Writer guide |
-| `/help` | Help and FAQ |
+| `/help` | Help and FAQ accordion |
 | `/docs` | Documentation hub |
+| `/docs/contributing`, `/docs/code-of-conduct`, `/docs/security`, `/docs/support` | Rendered project and policy docs |
+| `/docs/architecture`, `/docs/development`, `/docs/testing`, `/docs/roadmap`, `/docs/license` | Rendered contributor docs and license |
+| `/changelog` | Rendered changelog from `CHANGELOG.md` |
 | `/contributing` | Contributor overview |
 | `/privacy` | Privacy policy |
 | `/terms` | Terms of use |

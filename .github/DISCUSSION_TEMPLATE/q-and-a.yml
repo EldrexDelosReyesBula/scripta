@@ -1,0 +1,33 @@
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Need help? Check the [User guide](https://escripta.vercel.app/guide) and [Help & FAQ](https://escripta.vercel.app/help) first. Do not include private manuscript text or personal data.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What are you trying to do, and where did you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Steps, settings, or workarounds you already checked.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: "e.g. Firefox on Windows, or Safari on iPhone"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched the guide, help pages, and existing discussions.
+          required: true
+        - label: This post contains no private writing, personal data, or secrets.
+          required: true

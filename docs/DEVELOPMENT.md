@@ -40,15 +40,27 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together.
 
 Writer-facing pages are plain JSX under `src/app/`. Each page exports
 `metadata` for the title and canonical URL and wraps its content in
-`InfoLayout`.
+`InfoLayout`. Pages that render a repository Markdown file pass a `source`
+prop so the header includes a **View on GitHub** link.
 
-When adding a page:
+Repository docs are published automatically:
 
-1. Create `src/app/<route>/page.jsx`.
+- `src/app/changelog/page.jsx` renders `CHANGELOG.md` at `/changelog`.
+- `src/app/docs/[slug]/page.jsx` maps the docs in `DOCS` to routes such as
+  `/docs/contributing`, `/docs/architecture`, and `/docs/license`.
+- `src/app/components/DocMarkdown.jsx` converts relative Markdown links to the
+  matching website route, or to GitHub when no page exists.
+
+When adding a page or doc:
+
+1. Create `src/app/<route>/page.jsx`, or add an entry to the `DOCS` map in
+   `src/app/docs/[slug]/page.jsx` and the matching route in
+   `src/app/components/DocMarkdown.jsx`.
 2. Add a link in `src/app/components/SiteFooter.jsx` and the hub page where it
    belongs.
 3. Add the path to `src/app/sitemap.js`.
-4. Keep the tone plain and practical.
+4. Keep the tone plain and practical. Docs are readable on the site, with
+   source links back to GitHub.
 
 ## Environment and deployment
 

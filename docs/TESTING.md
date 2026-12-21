@@ -41,5 +41,8 @@ would have failed before the fix when practical.
 - Insert an image from a URL and from a local file.
 - Toggle theme, font size, high contrast, and reading spacing.
 - Check keyboard navigation and focus visibility.
+- Visit `/help`, then open and close accordion questions with a mouse and keyboard.
+- Visit `/docs`, each `/docs/<slug>` page, and `/changelog`; confirm the rendered content and the View on GitHub link.
+- Follow the footer links for Changelog, Docs, Contributing, Discussions, Security, Support, and License.
 - Check a narrow mobile width and a wide desktop width.
 - Run `npm run build` to catch route and rendering errors.

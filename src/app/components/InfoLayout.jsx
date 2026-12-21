@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SiteFooter from "./SiteFooter.jsx";
 
-export default function InfoLayout({ eyebrow, title, description, children }) {
+export default function InfoLayout({ eyebrow, title, description, source, children }) {
   return (
     <main className="info-page">
       <header className="info-header">
@@ -20,6 +20,13 @@ export default function InfoLayout({ eyebrow, title, description, children }) {
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="info-description">{description}</p>
+        {source && (
+          <p className="info-source">
+            <a href={source.href} target="_blank" rel="noreferrer">
+              {source.label || "View on GitHub"} ↗
+            </a>
+          </p>
+        )}
         <div className="info-rule" />
         <div className="info-body">{children}</div>
         <div className="info-back"><Link href="/">← Back to Scripta</Link></div>

@@ -1,0 +1,35 @@
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape Scripta. Describe the writing or contributor problem first, then the idea.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this make easier?
+      description: Describe the friction, missing feature, or workflow problem.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Your idea
+      description: How do you imagine it working? Rough ideas are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or examples
+      description: Optional. Other tools, workarounds, or designs you have in mind.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched discussions and issues for a similar idea.
+          required: true
+        - label: This post contains no private writing, personal data, or secrets.
+          required: true

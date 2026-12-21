@@ -1,5 +1,17 @@
 const siteUrl = "https://escripta.vercel.app";
 
+const docSlugs = [
+  "contributing",
+  "code-of-conduct",
+  "security",
+  "support",
+  "architecture",
+  "development",
+  "testing",
+  "roadmap",
+  "license",
+];
+
 export default function sitemap() {
   const lastModified = new Date();
   const paths = [
@@ -7,7 +19,9 @@ export default function sitemap() {
     "/guide",
     "/help",
     "/docs",
+    "/changelog",
     "/contributing",
+    ...docSlugs.map((slug) => `/docs/${slug}`),
     "/privacy",
     "/terms",
   ];

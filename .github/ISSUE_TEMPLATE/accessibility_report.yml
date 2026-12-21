@@ -1,0 +1,49 @@
+name: Accessibility report
+description: Report a keyboard, screen-reader, contrast, motion, or other accessibility barrier in Scripta.
+title: "a11y: "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make Scripta easier to use. Please do not include private manuscript text or personal data.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What barrier did you hit?
+      description: Describe what you were trying to do and what made it difficult or impossible.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the editor
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: assistive-tech
+    attributes:
+      label: Assistive technology or settings
+      placeholder: "e.g. NVDA, VoiceOver, keyboard only, high contrast, reduced motion"
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "e.g. Safari on iPhone, Chrome on Windows 11, Firefox on Linux"
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would make it work better?
+      description: Optional. Share a suggested focus order, label, contrast, or behavior.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues for this barrier.
+          required: true
+        - label: This report contains no private writing, personal data, or secrets.
+          required: true

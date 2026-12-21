@@ -10,11 +10,20 @@ Thanks for using Scripta. Here are the best places to find help.
 - **Help and FAQ** — https://escripta.vercel.app/help
   Answers common questions about saving, recovery, offline use, storage, and
   exports.
-- **All documentation** — https://escripta.vercel.app/docs
+- **Documentation hub** — https://escripta.vercel.app/docs
+  Links to rendered contributor docs, policies, and the changelog, each with a
+  View on GitHub option.
 
 Writing is stored in your own browser. Nobody else has a copy, so Scripta
 cannot recover a draft that was permanently deleted or erased by clearing site
 data. Export work you want to keep.
+
+## Questions and discussions
+
+Use [GitHub Discussions](https://github.com/EldrexDelosReyesBula/scripta/discussions)
+for questions, ideas, announcements, and show-and-tell posts. For bugs or
+accessibility barriers, open an issue with the matching template. For security
+problems, follow [SECURITY.md](SECURITY.md) privately.
 
 ## For contributors
 

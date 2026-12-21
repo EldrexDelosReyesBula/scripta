@@ -8,7 +8,7 @@
 
 Write in Markdown. Keep every version. Your work stays in your browser.
 
-[Open Scripta](https://escripta.vercel.app) · [User guide](https://escripta.vercel.app/guide) · [Help](https://escripta.vercel.app/help) · [Contributing](CONTRIBUTING.md)
+[Open Scripta](https://escripta.vercel.app) · [User guide](https://escripta.vercel.app/guide) · [Help & FAQ](https://escripta.vercel.app/help) · [Docs](https://escripta.vercel.app/docs) · [Contributing](https://escripta.vercel.app/docs/contributing)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -55,16 +55,22 @@ backed up automatically, so export important work regularly.
 | Learn the editor | [Using Scripta — Guide](https://escripta.vercel.app/guide) |
 | Solve a problem or check a shortcut | [Help & FAQ](https://escripta.vercel.app/help) |
 | Browse everything | [Documentation hub](https://escripta.vercel.app/docs) |
-| Contribute to the project | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Understand how Scripta works | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Set up a development copy | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
-| Run and write tests | [docs/TESTING.md](docs/TESTING.md) |
-| Find something to help with | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| See what changed | [Changelog](https://escripta.vercel.app/changelog) |
+| Contribute to the project | [Contributing](https://escripta.vercel.app/docs/contributing) |
+| Understand how Scripta works | [Architecture](https://escripta.vercel.app/docs/architecture) |
+| Set up a development copy | [Development](https://escripta.vercel.app/docs/development) |
+| Run and write tests | [Testing](https://escripta.vercel.app/docs/testing) |
+| Find something to help with | [Roadmap](https://escripta.vercel.app/docs/roadmap) |
 | Report a bug or request a feature | [GitHub issues](https://github.com/EldrexDelosReyesBula/scripta/issues) |
-| Report a security concern | [SECURITY.md](SECURITY.md) |
-| Get support | [SUPPORT.md](SUPPORT.md) |
-| Read the code of conduct | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
-| See what changed | [CHANGELOG.md](CHANGELOG.md) |
+| Ask a question or share an idea | [GitHub Discussions](https://github.com/EldrexDelosReyesBula/scripta/discussions) |
+| Report a security concern | [Security Policy](https://escripta.vercel.app/docs/security) |
+| Get support | [Support](https://escripta.vercel.app/docs/support) |
+| Read the code of conduct | [Code of Conduct](https://escripta.vercel.app/docs/code-of-conduct) |
+| Review the license | [MIT License](https://escripta.vercel.app/docs/license) |
+
+Every documentation page is readable on the website and includes a **View on
+GitHub** link to its source file. The Markdown files in this repository remain
+the source of truth.
 
 ## Contributing
 
@@ -75,6 +81,7 @@ polishing a label, fixing accessibility, or sending a small pull request.
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick something from
 [docs/ROADMAP.md](docs/ROADMAP.md) or the [issue tracker](https://github.com/EldrexDelosReyesBula/scripta/issues).
+Ask questions or share ideas in [GitHub Discussions](https://github.com/EldrexDelosReyesBula/scripta/discussions).
 New contributors are welcome — there is no contribution too small.
 
 ## License

@@ -101,8 +101,10 @@ a test; that is normal and not a rejection.
 If you change a user-facing feature, check whether these need an update:
 
 - `src/app/guide/page.jsx` — user guide
-- `src/app/help/page.jsx` — help and FAQ
+- `src/app/help/page.jsx` — help and FAQ accordion
 - `src/app/docs/page.jsx` — documentation hub
+- `src/app/docs/[slug]/page.jsx` — rendered docs map (add new docs here)
+- `src/app/changelog/page.jsx` — rendered changelog
 - `src/app/contributing/page.jsx` — contributor overview
 - `README.md` and files in `docs/`
 - `CHANGELOG.md`
@@ -110,8 +112,11 @@ If you change a user-facing feature, check whether these need an update:
 ## Reporting bugs and security issues
 
 Use the [issue tracker](https://github.com/EldrexDelosReyesBula/scripta/issues)
-for normal bugs and feature requests. For security reports, follow
-[SECURITY.md](SECURITY.md) instead of opening a public issue.
+for normal bugs, accessibility barriers, documentation fixes, and feature
+requests. Ask questions or share ideas in
+[GitHub Discussions](https://github.com/EldrexDelosReyesBula/scripta/discussions).
+For security reports, follow [SECURITY.md](SECURITY.md) instead of opening a
+public issue.
 
 ## License
 

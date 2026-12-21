@@ -17,6 +17,7 @@ const linkGroups = [
       { href: "/guide#history", label: "Revision history" },
       { href: "/guide#images", label: "Images & diagrams" },
       { href: "/guide#exports", label: "Exporting" },
+      { href: "/changelog", label: "Changelog" },
     ],
   },
   {
@@ -24,7 +25,7 @@ const linkGroups = [
     links: [
       { href: "/docs", label: "Documentation" },
       { href: "/contributing", label: "Contributing" },
-      { href: `${REPO_URL}/blob/main/CHANGELOG.md`, label: "Changelog", external: true },
+      { href: `${REPO_URL}/discussions`, label: "Discussions", external: true },
       { href: REPO_URL, label: "GitHub", external: true },
     ],
   },
@@ -33,8 +34,9 @@ const linkGroups = [
     links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
-      { href: `${REPO_URL}/blob/main/SECURITY.md`, label: "Security", external: true },
-      { href: `${REPO_URL}/blob/main/LICENSE`, label: "License", external: true },
+      { href: "/docs/security", label: "Security" },
+      { href: "/docs/support", label: "Support" },
+      { href: "/docs/license", label: "License" },
     ],
   },
 ];

@@ -31,6 +31,10 @@ export default function ContributingPage() {
       eyebrow="CONTRIBUTING"
       title="Help make Scripta better."
       description="Scripta is open source and built for writers. There is room for writers, editors, designers, translators, and developers."
+      source={{
+        href: `${REPO_URL}/blob/main/CONTRIBUTING.md`,
+        label: "View CONTRIBUTING.md on GitHub",
+      }}
     >
       <section>
         <h2><Heart size={18} weight="duotone" /> Ways to contribute</h2>
@@ -42,7 +46,7 @@ export default function ContributingPage() {
           <li><strong>Code.</strong> Fix a bug, add a focused feature, improve performance, or add tests.</li>
           <li><strong>Share it.</strong> Tell a writer who needs a quiet, local-first place to work.</li>
         </ul>
-        <p>New contributors are welcome. Look for <code>good first issue</code> or <code>documentation</code> labels, or ask in an issue before starting something larger.</p>
+        <p>New contributors are welcome. Look for <code>good first issue</code> or <code>documentation</code> labels, ask in <a href={`${REPO_URL}/discussions`} target="_blank" rel="noreferrer">GitHub Discussions</a> or an issue before starting something larger.</p>
       </section>
 
       <section>
@@ -52,7 +56,7 @@ export default function ContributingPage() {
 npm run dev      # http://localhost:3000
 npm test         # Node test suite
 npm run build    # production build`}</code></pre>
-        <p>The editor is at <code>http://localhost:3000/?view=editor</code>. The full setup, architecture, testing, and deployment notes live in the repository under <code>docs/</code>.</p>
+        <p>The editor is at <code>http://localhost:3000/?view=editor</code>. The full setup, architecture, testing, and deployment notes live in the <Link href="/docs">documentation hub</Link>, starting with <Link href="/docs/development">Development</Link> and <Link href="/docs/architecture">Architecture</Link>. Each doc includes a View on GitHub option.</p>
       </section>
 
       <section>
@@ -82,37 +86,45 @@ npm run build    # production build`}</code></pre>
       <section>
         <h2><ShieldCheck size={18} weight="duotone" /> Ground rules</h2>
         <ul>
-          <li>Be kind and constructive. Read the <a href={`${REPO_URL}/blob/main/CODE_OF_CONDUCT.md`}>Code of Conduct</a>.</li>
+          <li>Be kind and constructive. Read the <Link href="/docs/code-of-conduct">Code of Conduct</Link>.</li>
           <li>Keep Scripta local-first: no accounts, tracking, or remote draft storage.</li>
           <li>Never include private writing, personal data, or secrets in issues or pull requests.</li>
-          <li>Report security problems privately using the <a href={`${REPO_URL}/blob/main/SECURITY.md`}>security policy</a>.</li>
+          <li>Report security problems privately using the <Link href="/docs/security">security policy</Link>.</li>
         </ul>
       </section>
 
       <section>
         <h2><BookOpen size={18} weight="duotone" /> Read next</h2>
         <div className="doc-grid">
-          <a className="doc-card" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>
-            <strong>CONTRIBUTING.md</strong>
+          <Link className="doc-card" href="/docs/contributing">
+            <strong>Contributing</strong>
             <span>Full contribution guide, code style, review process, and checklist.</span>
-          </a>
-          <a className="doc-card" href={`${REPO_URL}/blob/main/docs/ARCHITECTURE.md`}>
+          </Link>
+          <Link className="doc-card" href="/docs/architecture">
             <strong>Architecture</strong>
             <span>How the app, storage, preview, and change tracking fit together.</span>
-          </a>
-          <a className="doc-card" href={`${REPO_URL}/blob/main/docs/DEVELOPMENT.md`}>
+          </Link>
+          <Link className="doc-card" href="/docs/development">
             <strong>Development</strong>
             <span>Scripts, web docs updates, and deployment notes.</span>
-          </a>
-          <a className="doc-card" href={`${REPO_URL}/blob/main/docs/TESTING.md`}>
+          </Link>
+          <Link className="doc-card" href="/docs/testing">
             <strong>Testing</strong>
             <span>Run the suite, add tests, and check UI changes manually.</span>
-          </a>
-          <a className="doc-card" href={`${REPO_URL}/blob/main/docs/ROADMAP.md`}>
+          </Link>
+          <Link className="doc-card" href="/docs/roadmap">
             <strong>Roadmap and ideas</strong>
             <span>Places where help is welcome right now.</span>
+          </Link>
+          <Link className="doc-card" href="/docs/support">
+            <strong>Support</strong>
+            <span>Where writers and contributors can find help.</span>
+          </Link>
+          <a className="doc-card" href={`${REPO_URL}/discussions`} target="_blank" rel="noreferrer">
+            <strong>GitHub Discussions</strong>
+            <span>Ask questions, share ideas, and follow announcements.</span>
           </a>
-          <a className="doc-card" href={`${REPO_URL}/issues`}>
+          <a className="doc-card" href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
             <strong>Issue tracker</strong>
             <span>Report bugs, request features, or find a good first issue.</span>
           </a>
