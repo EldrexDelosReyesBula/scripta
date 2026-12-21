@@ -1,0 +1,46 @@
+{
+  "name": "scripta",
+  "version": "1.0.0",
+  "description": "A local-first Markdown writing desk with recoverable history.",
+  "author": "Eldrex Delos Reyes Bula <eldrexdelosreyesbula@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EldrexDelosReyesBula/scripta.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EldrexDelosReyesBula/scripta/issues"
+  },
+  "homepage": "https://github.com/EldrexDelosReyesBula/scripta#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "diff": "^9.0.0",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^9.0.3",
+    "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "overrides": {
+    "katex": "^0.19.1"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
+  }
+}

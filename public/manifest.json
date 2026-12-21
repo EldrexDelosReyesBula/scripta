@@ -1,0 +1,26 @@
+{
+  "name": "Scripta — Local-first writing",
+  "short_name": "Scripta",
+  "description": "A local-first Markdown writing desk with autosave and recoverable history.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8faff",
+  "theme_color": "#2f6fd8",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/scripta-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/scripta-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
