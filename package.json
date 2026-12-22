@@ -1,6 +1,6 @@
 {
   "name": "scripta",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A local-first Markdown writing desk with recoverable history.",
   "author": "Eldrex Delos Reyes Bula <eldrexdelosreyesbula@gmail.com>",
   "license": "MIT",
