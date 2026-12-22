@@ -1,0 +1,33 @@
+title: "[Show and tell] "
+labels: ["show-and-tell"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share something you made, learned, or improved with Scripta. Only share writing you are comfortable making public.
+  - type: textarea
+    id: project
+    attributes:
+      label: What did you make or learn?
+      description: A short description of the workflow, guide, tool, or writing project.
+    validations:
+      required: true
+  - type: textarea
+    id: tips
+    attributes:
+      label: Tips for other writers or contributors
+      description: Optional. What helped? What would you do differently?
+  - type: input
+    id: link
+    attributes:
+      label: Link (optional)
+      description: A public link to the work or resource. Leave blank if you prefer to keep it here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I have permission to share any excerpts or screenshots.
+          required: true
+        - label: This post contains no private writing, personal data, or secrets.
+          required: true

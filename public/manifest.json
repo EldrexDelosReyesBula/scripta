@@ -1,0 +1,78 @@
+{
+  "id": "/",
+  "name": "Scripta — Local-first Markdown writing",
+  "short_name": "Scripta",
+  "description": "A local-first Markdown writing desk with split preview, Mermaid diagrams, inline change notes, local images, and recoverable history.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f8faff",
+  "theme_color": "#2f6fd8",
+  "categories": ["productivity", "utilities"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/scripta-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/scripta-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/scripta-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open the editor",
+      "short_name": "Editor",
+      "description": "Open Scripta's writing desk",
+      "url": "/?view=editor",
+      "icons": [
+        {
+          "src": "/icons/scripta-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Writer guide",
+      "short_name": "Guide",
+      "description": "Learn Markdown, diagrams, images, and inline changes",
+      "url": "/guide",
+      "icons": [
+        {
+          "src": "/icons/scripta-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Help & FAQ",
+      "short_name": "Help",
+      "description": "Answers about saving, recovery, exports, and offline use",
+      "url": "/help",
+      "icons": [
+        {
+          "src": "/icons/scripta-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

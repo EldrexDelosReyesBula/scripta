@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://escripta.vercel.app/guide
+    about: Learn the editor, history, images, diagrams, and exports.
+  - name: Help and FAQ
+    url: https://escripta.vercel.app/help
+    about: Answers to common questions about saving, recovery, offline use, and storage.
+  - name: Documentation
+    url: https://escripta.vercel.app/docs
+    about: Browse guides for writers, contributors, and maintainers.
+  - name: GitHub Discussions
+    url: https://github.com/EldrexDelosReyesBula/scripta/discussions
+    about: Ask questions, share ideas, or show what you are writing with Scripta.
+  - name: Security report
+    url: https://github.com/EldrexDelosReyesBula/scripta/security/advisories/new
+    about: Please report security issues privately, not as public issues.

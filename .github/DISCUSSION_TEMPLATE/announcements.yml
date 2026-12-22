@@ -1,0 +1,20 @@
+title: "[Announcement] "
+labels: ["announcement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share project news, releases, or community updates. Announcements are usually posted by maintainers.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Announcement
+      description: What would you like to share with the Scripta community?
+      placeholder: A short summary of the news or update.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and links
+      description: Add context, links, or next steps. Do not include private writing or personal data.

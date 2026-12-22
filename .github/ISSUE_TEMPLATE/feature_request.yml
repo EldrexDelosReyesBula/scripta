@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea that would make Scripta better for writers.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the writing or workflow problem first.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested solution
+      description: Share how you imagine it working, or any alternatives you considered.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, examples, or accessibility notes are welcome. Do not include private writing.

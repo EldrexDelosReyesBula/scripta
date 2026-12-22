@@ -1,0 +1,23 @@
+title: ""
+labels: ["discussion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start a conversation about Scripta. For bugs or concrete feature requests, use the issue templates instead.
+  - type: textarea
+    id: topic
+    attributes:
+      label: What would you like to discuss?
+      description: Share context, questions, or feedback. Do not include private writing or personal data.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing discussions and issues first.
+          required: true
+        - label: This post contains no private writing, personal data, or secrets.
+          required: true

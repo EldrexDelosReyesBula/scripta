@@ -1,0 +1,24 @@
+name: Documentation or guide improvement
+description: Fix unclear words, add examples, or improve a guide, help page, or contributor doc.
+title: "docs: "
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: location
+    attributes:
+      label: What page or file?
+      placeholder: "e.g. /guide, /help, README.md, docs/TESTING.md"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What is unclear or missing?
+      description: Tell us what confused you or what a new writer or contributor would need.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording or addition
+      description: Optional. A rough draft is plenty.
