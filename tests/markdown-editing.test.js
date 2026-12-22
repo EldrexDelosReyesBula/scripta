@@ -8,6 +8,7 @@ import {
   getLineIndexAtOffset,
   getOffsetAtLine,
   insertBlock,
+  insertAtSelection,
   isAllowedImageSource,
   looksLikeImageUrl,
   makeImageMarkdown,
@@ -85,6 +86,18 @@ test("inserts block snippets with blank lines around them", () => {
   assert.match(table.content, /\| 1 \|\n\nafter$/);
 });
 
+test("inserts image source inline without adding blank lines", () => {
+  const result = insertAtSelection(
+    "Before after",
+    7,
+    7,
+    "![pasted image](photo.png)",
+  );
+  assert.equal(result.content, "Before ![pasted image](photo.png)after");
+  assert.equal(result.selectionStart, 33);
+  assert.equal(result.selectionEnd, 33);
+});
+
 test("converts offsets to 1-based line numbers and back", () => {
   const text = "one\ntwo\nthree";
   assert.equal(getLineIndexAtOffset(text, 0), 1);
@@ -131,6 +144,50 @@ test("updates image size and alignment in Markdown and HTML image syntax", () =>
 
   const untouched = updateImageInMarkdown(markdown, "missing.png", { width: 100 });
   assert.equal(untouched, markdown);
+});
+
+test("separates a resized image from the next line so adjacent images still render", () => {
+  const adjacent = "![One](a.png)\n![Two](b.png)";
+  assert.equal(
+    updateImageInMarkdown(adjacent, "a.png", { width: 200 }),
+    '<img src="a.png" alt="One" width="200" style="width: 200px" />\n\n![Two](b.png)',
+  );
+  assert.equal(
+    updateImageInMarkdown(adjacent, "b.png", { width: 190 }),
+    '![One](a.png)\n<img src="b.png" alt="Two" width="190" style="width: 190px" />',
+  );
+
+  const crlf = "![One](a.png)\r\n![Two](b.png)";
+  assert.equal(
+    updateImageInMarkdown(crlf, "a.png", { width: 200 }),
+    '<img src="a.png" alt="One" width="200" style="width: 200px" />\r\n\r\n![Two](b.png)',
+  );
+
+  const alreadySpaced = "![One](a.png)\n\n![Two](b.png)";
+  assert.equal(
+    updateImageInMarkdown(alreadySpaced, "a.png", { width: 200 }),
+    '<img src="a.png" alt="One" width="200" style="width: 200px" />\n\n![Two](b.png)',
+  );
+
+  const inline = "Text ![One](a.png) and ![Two](b.png)";
+  assert.equal(
+    updateImageInMarkdown(inline, "a.png", { width: 200 }),
+    'Text <img src="a.png" alt="One" width="200" style="width: 200px" /> and ![Two](b.png)',
+  );
+
+  const lastLine = "![Only](a.png)";
+  assert.equal(
+    updateImageInMarkdown(lastLine, "a.png", { width: 200 }),
+    '<img src="a.png" alt="Only" width="200" style="width: 200px" />',
+  );
+});
+
+test("targets a specific repeated image source by occurrence", () => {
+  const repeated = "![Same](photo.png)\n![Same](photo.png)";
+  const first = updateImageInMarkdown(repeated, "photo.png", { width: 200, occurrence: 0 });
+  assert.match(first, /^<img src="photo\.png" alt="Same" width="200"[^>]*\/>\n\n!\[Same\]\(photo\.png\)$/);
+  const second = updateImageInMarkdown(repeated, "photo.png", { width: 320, occurrence: 1 });
+  assert.match(second, /^!\[Same\]\(photo\.png\)\n<img src="photo\.png" alt="Same" width="320"/);
 });
 
 test("understands sized Markdown image destination syntax when updating", () => {

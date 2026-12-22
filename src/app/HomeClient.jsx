@@ -17,13 +17,13 @@ import {
   BookOpen,
   Check,
   CaretDown as ChevronDown,
-  CaretRight as ChevronRight,
   Clock as Clock3,
   ClockCounterClockwise as History,
   Columns,
   DownloadSimple as Download,
   FilePlus as FilePlus2,
   FileText,
+  Flask,
   List as Menu,
   MagnifyingGlass as Search,
   PencilLine,
@@ -52,9 +52,15 @@ import {
 import {
   backupFilename,
   describeBackup,
-  parseBackup,
+  parseBackupFile,
   serializeBackup,
+  serializeScBackup,
 } from "../../lib/backup.js";
+import { detectMarkdownUsage } from "../../lib/markdown-detect.js";
+import {
+  analyzeMarkdown,
+  applyDiagnosticFix,
+} from "../../lib/markdown-diagnostics.js";
 import { groupRevisionsByDay } from "../../lib/history.js";
 import {
   createHtmlExport,
@@ -72,8 +78,14 @@ import FormattingToolbar from "../editor/FormattingToolbar.jsx";
 import ImageDialog from "../editor/ImageDialog.jsx";
 import EditorChangeSurface from "../editor/EditorChangeSurface.jsx";
 import RevisionCompare from "../editor/RevisionCompare.jsx";
+import WhatIfCompare from "../editor/WhatIfCompare.jsx";
 import { isImageFile, normalizePastedImageSource, readImageFile } from "../editor/imageInput.js";
 import { computeInlineChanges } from "../../lib/inline-changes.js";
+import {
+  createWhatIfSession,
+  hasWhatIfChanges,
+  summarizeWhatIf,
+} from "../../lib/what-if.js";
 import {
   canRedoEditorHistory,
   canUndoEditorHistory,
@@ -222,6 +234,16 @@ function getExportMarkup(element) {
   };
   clone.querySelectorAll(".katex-display").forEach(replaceFormulaWithMathMl);
   clone.querySelectorAll(".katex").forEach(replaceFormulaWithMathMl);
+  // Exported pages include the diagram itself, without interactive pan/zoom controls.
+  clone.querySelectorAll(".mermaid-toolbar").forEach((toolbar) => toolbar.remove());
+  clone.querySelectorAll(".mermaid-canvas").forEach((canvas) => {
+    canvas.removeAttribute("tabindex");
+    canvas.removeAttribute("role");
+    canvas.removeAttribute("aria-label");
+  });
+  clone.querySelectorAll(".mermaid-svg").forEach((diagram) => {
+    diagram.removeAttribute("style");
+  });
   return clone.innerHTML;
 }
 
@@ -320,6 +342,8 @@ export default function HomeClient({ initialView = "auto" }) {
   const [editorUiLoaded, setEditorUiLoaded] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  const [markdownToolsForced, setMarkdownToolsForced] = useState(false);
+  const [formattingOverride, setFormattingOverride] = useState(null);
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -332,6 +356,8 @@ export default function HomeClient({ initialView = "auto" }) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isRestoreConfirmOpen, setIsRestoreConfirmOpen] = useState(false);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [whatIf, setWhatIf] = useState(null);
+  const [isWhatIfCompareOpen, setIsWhatIfCompareOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleteProcessing, setIsDeleteProcessing] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -346,6 +372,8 @@ export default function HomeClient({ initialView = "auto" }) {
   const renderedMarkupRef = useRef(null);
   const lastSavedContent = useRef(null);
   const editorHistoryRef = useRef(null);
+  const whatIfHistoryRef = useRef(null);
+  const whatIfRef = useRef(null);
   const imageInsertSelectionRef = useRef(null);
   if (!editorHistoryRef.current) {
     editorHistoryRef.current = createEditorHistory("");
@@ -354,26 +382,47 @@ export default function HomeClient({ initialView = "auto" }) {
   const activeDocumentIdRef = useRef(documentId);
   activeContentRef.current = content;
   activeDocumentIdRef.current = documentId;
+  whatIfRef.current = whatIf;
   const activeDocument = documents.find((doc) => doc.id === documentId);
   const documentTitle = activeDocument?.title || getTitle(content);
   const hasDraft = Boolean(activeDocument?.content?.trim());
   const currentTheme = preferences.theme === "system" ? systemTheme : preferences.theme;
   const showInlineChanges = preferencesLoaded && preferences.inlineChanges !== false;
-  const deferredContent = useDeferredValue(content);
+  const displayedContent = whatIf ? whatIf.draft : content;
+  const deferredContent = useDeferredValue(displayedContent);
+  const changeRevisions = useMemo(
+    () =>
+      whatIf
+        ? [{
+            id: "what-if-base",
+            content: whatIf.base,
+            createdAt: new Date(whatIf.startedAt).toISOString(),
+          }]
+        : revisions,
+    [revisions, whatIf?.base, whatIf?.startedAt],
+  );
   const annotations = useMemo(
     () =>
       showInlineChanges
-        ? computeInlineChanges(deferredContent, revisions)
+        ? computeInlineChanges(deferredContent, changeRevisions)
         : [],
-    [showInlineChanges, deferredContent, revisions],
+    [showInlineChanges, deferredContent, changeRevisions],
   );
+  const whatIfSummary = useMemo(
+    () =>
+      whatIf
+        ? summarizeWhatIf({ base: whatIf.base, draft: deferredContent })
+        : null,
+    [whatIf?.base, deferredContent],
+  );
+  const activeHistory = whatIf ? whatIfHistoryRef.current : editorHistoryRef.current;
   const canUndo = useMemo(
-    () => canUndoEditorHistory(editorHistoryRef.current),
-    [historyVersion],
+    () => canUndoEditorHistory(activeHistory),
+    [activeHistory, historyVersion],
   );
   const canRedo = useMemo(
-    () => canRedoEditorHistory(editorHistoryRef.current),
-    [historyVersion],
+    () => canRedoEditorHistory(activeHistory),
+    [activeHistory, historyVersion],
   );
 
   useEffect(() => {
@@ -386,9 +435,23 @@ export default function HomeClient({ initialView = "auto" }) {
   }, [hasExistingWork, initialView, router]);
 
   const wordCount = useMemo(
-    () => content.trim().split(/\s+/).filter(Boolean).length,
-    [content],
+    () => displayedContent.trim().split(/\s+/).filter(Boolean).length,
+    [displayedContent],
   );
+  const markdownUsage = useMemo(() => detectMarkdownUsage(displayedContent), [displayedContent]);
+  const markdownToolsVisible = markdownUsage.isMarkdown || markdownToolsForced;
+  const diagnostics = useMemo(
+    () =>
+      markdownToolsVisible
+        ? analyzeMarkdown(deferredContent)
+        : [],
+    [markdownToolsVisible, deferredContent],
+  );
+  const activeMode = markdownToolsVisible ? mode : "write";
+  const formattingToolbarVisible =
+    formattingOverride === null
+      ? markdownUsage.isMarkdown || markdownToolsForced
+      : formattingOverride;
   const filteredDocuments = useMemo(
     () =>
       documents.filter((doc) =>
@@ -435,6 +498,11 @@ export default function HomeClient({ initialView = "auto" }) {
     if (isCompareOpen && !selectedRevision) setIsCompareOpen(false);
   }, [isCompareOpen, selectedRevision]);
 
+  useEffect(() => {
+    setMarkdownToolsForced(false);
+    setFormattingOverride(null);
+  }, [documentId]);
+
   const refreshRevisions = useCallback(async (id) => {
     const items = await getRevisions(id);
     setRevisions(items);
@@ -462,6 +530,7 @@ export default function HomeClient({ initialView = "auto" }) {
           setError("Restore this draft from Trash before opening it.");
           return;
         }
+        resetWhatIf();
         setDocumentId(doc.id);
         setContent(doc.content);
         resetEditorHistory(doc.content);
@@ -690,6 +759,7 @@ export default function HomeClient({ initialView = "auto" }) {
         await saveDocument(activeDocumentIdRef.current, activeContentRef.current);
       }
       const doc = await createDocument("Untitled", "");
+      resetWhatIf();
       setDocuments((items) => [doc, ...items]);
       setDocumentId(doc.id);
       setContent("");
@@ -748,6 +818,7 @@ export default function HomeClient({ initialView = "auto" }) {
       setStatus("Draft moved to Trash");
 
       if (id === documentId) {
+        resetWhatIf();
         activeDocumentIdRef.current = null;
         activeContentRef.current = "";
         lastSavedContent.current = null;
@@ -788,6 +859,7 @@ export default function HomeClient({ initialView = "auto" }) {
   function confirmRestore() {
     if (!selectedRevision || !documentId) return;
     const restored = selectedRevision.content;
+    resetWhatIf();
     activeContentRef.current = restored;
     setContent(restored);
     recordEditorHistory(
@@ -843,29 +915,38 @@ export default function HomeClient({ initialView = "auto" }) {
     }
   }
 
-  async function handleDownloadBackup() {
+  async function handleDownloadBackup(format = "sc") {
     const activeId = activeDocumentIdRef.current;
     if (activeId && activeContentRef.current !== lastSavedContent.current) {
       await saveDocument(activeId, activeContentRef.current);
       lastSavedContent.current = activeContentRef.current;
     }
     const localData = await exportLocalData();
-    const serialized = serializeBackup({
+    const snapshotInput = {
       documents: localData.documents,
       revisions: localData.revisions,
       preferences,
-    });
+    };
+    if (format === "json") {
+      downloadFile(
+        backupFilename(new Date(), "json"),
+        serializeBackup(snapshotInput),
+        "application/json;charset=utf-8",
+      );
+      return `.json backup downloaded with ${describeBackup(localData)}.`;
+    }
+    const serialized = await serializeScBackup(snapshotInput);
     downloadFile(
-      backupFilename(),
+      backupFilename(new Date(), "sc"),
       serialized,
-      "application/json;charset=utf-8",
+      "application/octet-stream",
     );
-    return `Backup downloaded with ${describeBackup(localData)}.`;
+    return `.sc backup downloaded with ${describeBackup(localData)}.`;
   }
 
   async function handleImportBackup(file) {
     const text = await file.text();
-    const snapshot = parseBackup(text);
+    const { format, snapshot } = await parseBackupFile(text);
     const activeId = activeDocumentIdRef.current;
     if (activeId && activeContentRef.current !== lastSavedContent.current) {
       await saveDocument(activeId, activeContentRef.current);
@@ -890,7 +971,7 @@ export default function HomeClient({ initialView = "auto" }) {
       setDocuments([replacement]);
       await openDocument(replacement.id);
     }
-    return `Backup imported: ${describeBackup(snapshot)}.`;
+    return `${format === "sc" ? ".sc" : ".json"} backup imported: ${describeBackup(snapshot)}.`;
   }
 
   function focusEditorAt(result) {
@@ -902,45 +983,126 @@ export default function HomeClient({ initialView = "auto" }) {
     });
   }
 
+  function resetWhatIf() {
+    whatIfRef.current = null;
+    whatIfHistoryRef.current = null;
+    setWhatIf(null);
+    setIsWhatIfCompareOpen(false);
+  }
+
+  function startWhatIf() {
+    if (whatIfRef.current) {
+      setIsWhatIfCompareOpen(true);
+      return;
+    }
+    const session = createWhatIfSession(activeContentRef.current);
+    whatIfRef.current = session;
+    whatIfHistoryRef.current = createEditorHistory(session.draft);
+    setHistoryVersion((version) => version + 1);
+    setWhatIf(session);
+    setIsWhatIfCompareOpen(false);
+    setStatus("What-if draft started. Your current draft stays untouched until you apply.");
+    window.requestAnimationFrame(() => editorRef.current?.focus());
+  }
+
+  function applyWhatIfDraft() {
+    const session = whatIfRef.current;
+    if (!session) return;
+    const draft = String(session.draft ?? "");
+    const changed = draft !== session.base;
+    const selection = getEditorSelection();
+    const selectionStart = Math.min(selection.start, draft.length);
+    const selectionEnd = Math.min(selection.end, draft.length);
+    whatIfRef.current = null;
+    whatIfHistoryRef.current = null;
+    setWhatIf(null);
+    setIsWhatIfCompareOpen(false);
+    if (!changed) {
+      setStatus("What-if draft discarded. Your writing is unchanged.");
+      return;
+    }
+    activeContentRef.current = draft;
+    setContent(draft);
+    editorHistoryRef.current = pushEditorHistory(
+      editorHistoryRef.current,
+      { content: draft, selectionStart, selectionEnd },
+      { coalesce: false },
+    );
+    setHistoryVersion((version) => version + 1);
+    setStatus("What-if applied. Undo restores your previous draft.");
+    focusEditorAt({ content: draft, selectionStart, selectionEnd });
+  }
+
+  function discardWhatIf() {
+    if (!whatIfRef.current) return;
+    resetWhatIf();
+    setStatus("What-if draft discarded. Your writing is unchanged.");
+  }
+
+  function getEditingContent() {
+    return whatIfRef.current ? whatIfRef.current.draft : activeContentRef.current;
+  }
+
+  function updateWhatIfDraft(nextDraft) {
+    const current = whatIfRef.current;
+    if (!current) return false;
+    const nextSession = { ...current, draft: nextDraft };
+    whatIfRef.current = nextSession;
+    setWhatIf(nextSession);
+    return true;
+  }
+
   function resetEditorHistory(nextContent) {
     editorHistoryRef.current = createEditorHistory(nextContent);
     setHistoryVersion((version) => version + 1);
   }
 
   function recordEditorHistory(snapshot, options = {}) {
-    editorHistoryRef.current = pushEditorHistory(
-      editorHistoryRef.current,
-      snapshot,
-      options,
-    );
+    if (whatIfRef.current) {
+      whatIfHistoryRef.current = pushEditorHistory(
+        whatIfHistoryRef.current || createEditorHistory(snapshot.content),
+        snapshot,
+        options,
+      );
+    } else {
+      editorHistoryRef.current = pushEditorHistory(
+        editorHistoryRef.current,
+        snapshot,
+        options,
+      );
+    }
     setHistoryVersion((version) => version + 1);
   }
 
   function applyEditorSnapshot(snapshot) {
-    activeContentRef.current = snapshot.content;
-    setContent(snapshot.content);
+    if (whatIfRef.current) {
+      updateWhatIfDraft(snapshot.content);
+    } else {
+      activeContentRef.current = snapshot.content;
+      setContent(snapshot.content);
+    }
     focusEditorAt(snapshot);
   }
 
   function performUndo() {
-    const moved = undoEditorHistory(editorHistoryRef.current);
+    const historyRef = whatIfRef.current ? whatIfHistoryRef : editorHistoryRef;
+    const moved = undoEditorHistory(historyRef.current);
     if (!moved) return;
-    editorHistoryRef.current = moved.history;
+    historyRef.current = moved.history;
     setHistoryVersion((version) => version + 1);
     applyEditorSnapshot(moved.snapshot);
   }
 
   function performRedo() {
-    const moved = redoEditorHistory(editorHistoryRef.current);
+    const historyRef = whatIfRef.current ? whatIfHistoryRef : editorHistoryRef;
+    const moved = redoEditorHistory(historyRef.current);
     if (!moved) return;
-    editorHistoryRef.current = moved.history;
+    historyRef.current = moved.history;
     setHistoryVersion((version) => version + 1);
     applyEditorSnapshot(moved.snapshot);
   }
 
   function applyEditorResult(result) {
-    activeContentRef.current = result.content;
-    setContent(result.content);
     recordEditorHistory(
       {
         content: result.content,
@@ -949,12 +1111,18 @@ export default function HomeClient({ initialView = "auto" }) {
       },
       { coalesce: false },
     );
+    if (whatIfRef.current) {
+      updateWhatIfDraft(result.content);
+    } else {
+      activeContentRef.current = result.content;
+      setContent(result.content);
+    }
     focusEditorAt(result);
   }
 
   function getEditorSelection() {
     const editor = editorRef.current;
-    const current = activeContentRef.current;
+    const current = getEditingContent();
     return {
       start: editor?.selectionStart ?? current.length,
       end: editor?.selectionEnd ?? current.length,
@@ -962,7 +1130,7 @@ export default function HomeClient({ initialView = "auto" }) {
   }
 
   function runEditorCommand(command) {
-    const value = activeContentRef.current;
+    const value = getEditingContent();
     const { start, end } = getEditorSelection();
     let result;
 
@@ -1026,7 +1194,7 @@ export default function HomeClient({ initialView = "auto" }) {
   }
 
   function insertImageAtSelection(image, forcedSelection = null) {
-    const current = activeContentRef.current;
+    const current = getEditingContent();
     const { start, end } = forcedSelection || getEditorSelection();
     const markdown = makeImageMarkdown({
       alt: image.alt || "image",
@@ -1035,9 +1203,7 @@ export default function HomeClient({ initialView = "auto" }) {
       height: image.height,
       align: image.align,
     });
-    const result = markdown.startsWith("<img")
-      ? insertBlock(current, start, end, markdown)
-      : insertAtSelection(current, start, end, markdown);
+    const result = insertAtSelection(current, start, end, markdown);
     applyEditorResult(result);
   }
 
@@ -1058,16 +1224,21 @@ export default function HomeClient({ initialView = "auto" }) {
     insertImageAtSelection(image, targetSelection);
   }
 
+  function handleApplyDiagnosticFix(diagnostic) {
+    const current = getEditingContent();
+    const result = applyDiagnosticFix(current, diagnostic);
+    if (!result || result.content === current) return;
+    applyEditorResult(result);
+  }
+
   function handleUpdateImageFromPreview(src, changes) {
-    const current = activeContentRef.current;
+    const current = getEditingContent();
     const updated = updateImageInMarkdown(current, src, changes);
     if (updated === current) {
       setError("That image could not be found in the Markdown source. Try resizing it again.");
       return;
     }
     const selection = getEditorSelection();
-    activeContentRef.current = updated;
-    setContent(updated);
     recordEditorHistory(
       {
         content: updated,
@@ -1076,6 +1247,12 @@ export default function HomeClient({ initialView = "auto" }) {
       },
       { coalesce: false },
     );
+    if (whatIfRef.current) {
+      updateWhatIfDraft(updated);
+    } else {
+      activeContentRef.current = updated;
+      setContent(updated);
+    }
   }
 
   function schedulePaste(action) {
@@ -1092,8 +1269,6 @@ export default function HomeClient({ initialView = "auto" }) {
     const next = event.target.value;
     const inputType = event.nativeEvent?.inputType || "";
     const coalesceKey = historyKeyForInput(inputType);
-    activeContentRef.current = next;
-    setContent(next);
     recordEditorHistory(
       {
         content: next,
@@ -1105,6 +1280,12 @@ export default function HomeClient({ initialView = "auto" }) {
         coalesceKey: coalesceKey || undefined,
       },
     );
+    if (whatIfRef.current) {
+      updateWhatIfDraft(next);
+    } else {
+      activeContentRef.current = next;
+      setContent(next);
+    }
   }
 
   function handleEditorPaste(event) {
@@ -1265,6 +1446,10 @@ export default function HomeClient({ initialView = "auto" }) {
 
     if (modifier && key === "s") {
       event.preventDefault();
+      if (whatIfRef.current) {
+        setStatus("What-if drafts stay separate until you apply them.");
+        return;
+      }
       if (content !== lastSavedContent.current) {
         setStatus("Saving…");
         saveDocument(documentId, content)
@@ -1278,6 +1463,13 @@ export default function HomeClient({ initialView = "auto" }) {
           })
           .catch(() => setError("Could not save your document."));
       }
+      return;
+    }
+
+    if (modifier && event.altKey && key === "w") {
+      event.preventDefault();
+      if (whatIfRef.current) setIsWhatIfCompareOpen(true);
+      else startWhatIf();
       return;
     }
 
@@ -1348,22 +1540,37 @@ export default function HomeClient({ initialView = "auto" }) {
             }
           }}
         />
-        {!compact && <div className="writing-hint">A quiet place for your thoughts.</div>}
-        <FormattingToolbar
-          onCommand={runEditorCommand}
-          onOpenImage={openImageDialog}
-          onUndo={performUndo}
-          onRedo={performRedo}
-          canUndo={canUndo}
-          canRedo={canRedo}
-        />
+        <div className="writing-hint-row">
+          <button
+            type="button"
+            className={`writing-tools-toggle ${formattingToolbarVisible ? "active" : ""}`.trim()}
+            aria-expanded={formattingToolbarVisible}
+            onClick={() => setFormattingOverride(!formattingToolbarVisible)}
+            title={formattingToolbarVisible ? "Hide formatting toolbar" : "Show formatting toolbar"}
+          >
+            <PencilLine size={13} aria-hidden="true" />
+            {formattingToolbarVisible ? "Hide formatting" : "Formatting"}
+          </button>
+        </div>
+        {formattingToolbarVisible && (
+          <FormattingToolbar
+            onCommand={runEditorCommand}
+            onOpenImage={openImageDialog}
+            onUndo={performUndo}
+            onRedo={performRedo}
+            canUndo={canUndo}
+            canRedo={canRedo}
+          />
+        )}
         <EditorChangeSurface
           textareaRef={editorRef}
-          value={content}
+          value={displayedContent}
           annotations={annotations}
+          diagnostics={diagnostics}
           showChanges={showInlineChanges}
-          ariaLabel="Write your document in Markdown"
-          placeholder="Begin anywhere… Drop or paste images, type Markdown, or use the toolbar above."
+          onApplyDiagnosticFix={handleApplyDiagnosticFix}
+          ariaLabel={markdownToolsVisible ? "Write your document in Markdown" : "Write your document"}
+          placeholder="Start writing…"
           onChange={handleEditorChange}
           onKeyDown={handleEditorKeyDown}
           onPaste={handleEditorPaste}
@@ -1427,13 +1634,6 @@ export default function HomeClient({ initialView = "auto" }) {
           <span className="brand-icon"><img src="/icons/scripta-192.png" alt="" /></span>
           <span>Scripta</span>
         </a>
-        <div className="topbar-center">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <span>Your writing</span>
-            <ChevronRight size={12} aria-hidden="true" />
-            <span aria-current="page">Editor</span>
-          </nav>
-        </div>
         <div className="topbar-actions">
           <span className="word-count">{wordCount.toLocaleString()} words</span>
           <button
@@ -1576,34 +1776,76 @@ export default function HomeClient({ initialView = "auto" }) {
               </p>
             )}
           </div>
-          <div className="sidebar-footer">
-            <span className="local-indicator"><i /> Device storage active</span>
-            <span>Markdown editor</span>
-          </div>
         </aside>
         {isSidebarOpen && <button className="mobile-backdrop" aria-label="Close menu" onClick={() => setIsSidebarOpen(false)} />}
 
         <section className="main-panel">
           <div className="editor-toolbar">
-            <div className="view-switch" role="group" aria-label="Editor view">
-              {[
-                { id: "write", label: "Write", icon: PencilLine },
-                { id: "split", label: "Split", icon: Columns },
-                { id: "preview", label: "Preview", icon: BookOpen },
-              ].map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={mode === id ? "active" : ""}
-                  aria-pressed={mode === id}
-                  onClick={() => setMode(id)}
-                >
-                  <Icon size={14} /> {label}
-                </button>
-              ))}
+            <div className="editor-toolbar-left">
+              {markdownToolsVisible ? (
+                <>
+                  <div className="view-switch" role="group" aria-label="Editor view">
+                    {[
+                      { id: "write", label: "Write", icon: PencilLine },
+                      { id: "split", label: "Split", icon: Columns },
+                      { id: "preview", label: "Preview", icon: BookOpen },
+                    ].map(({ id, label, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={mode === id ? "active" : ""}
+                        aria-pressed={mode === id}
+                        onClick={() => setMode(id)}
+                      >
+                        <Icon size={14} /> {label}
+                      </button>
+                    ))}
+                  </div>
+                  {markdownToolsForced && !markdownUsage.isMarkdown && (
+                    <button
+                      type="button"
+                      className="plain-mode-exit"
+                      onClick={() => {
+                        setMarkdownToolsForced(false);
+                        setFormattingOverride(null);
+                        setMode("write");
+                      }}
+                    >
+                      Plain writing
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="plain-mode-controls">
+                  <span className="plain-mode-chip">
+                    <PencilLine size={13} aria-hidden="true" /> Plain writing
+                  </span>
+                  <button
+                    type="button"
+                    className="markdown-enable-button"
+                    onClick={() => {
+                      setMarkdownToolsForced(true);
+                      setFormattingOverride(null);
+                    }}
+                  >
+                    <BookOpen size={13} aria-hidden="true" /> Markdown tools
+                  </button>
+                </div>
+              )}
             </div>
             <div className="editor-toolbar-right">
               <span className="edited-meta"><Clock3 size={13} /> {activeDocument ? `Edited ${relativeTime(activeDocument.updatedAt)}` : "New document"}</span>
+              <button
+                type="button"
+                className={`what-if-start ${whatIf ? "active" : ""}`.trim()}
+                aria-label={whatIf ? "What-if active. Compare or apply your what-if draft." : "Start a what-if draft"}
+                aria-pressed={Boolean(whatIf)}
+                title={whatIf ? "Compare what-if draft with your current draft" : "Start a what-if draft without changing your document"}
+                onClick={startWhatIf}
+              >
+                <Flask size={14} />
+                <span>{whatIf ? "What-if active" : "What if?"}</span>
+              </button>
               <button
                 className={`icon-button subheader-history ${isHistoryOpen ? "selected" : ""}`}
                 aria-label={isHistoryOpen ? "Close writing history" : "Open writing history"}
@@ -1616,13 +1858,53 @@ export default function HomeClient({ initialView = "auto" }) {
             </div>
           </div>
 
+          {whatIf && (
+            <div className="what-if-bar" role="status" aria-live="polite">
+              <div className="what-if-bar-copy">
+                <span className="what-if-tag"><Flask size={13} /> What-if draft</span>
+                <span className="what-if-summary">
+                  {whatIfSummary?.changed
+                    ? [
+                        whatIfSummary.addedWords > 0 ? `+${whatIfSummary.addedWords} words` : null,
+                        whatIfSummary.removedWords > 0 ? `−${whatIfSummary.removedWords} words` : null,
+                      ].filter(Boolean).join(" · ") || "Formatting changed"
+                    : "Your current draft stays untouched until you apply."}
+                </span>
+              </div>
+              <div className="what-if-bar-actions">
+                <button
+                  type="button"
+                  className="what-if-action"
+                  onClick={() => setIsWhatIfCompareOpen(true)}
+                >
+                  <ArrowsLeftRight size={13} /> Compare
+                </button>
+                <button
+                  type="button"
+                  className="what-if-action"
+                  onClick={discardWhatIf}
+                >
+                  <X size={13} /> Discard
+                </button>
+                <button
+                  type="button"
+                  className="what-if-action primary"
+                  onClick={applyWhatIfDraft}
+                  disabled={!hasWhatIfChanges(whatIf)}
+                >
+                  <Check size={13} /> Apply
+                </button>
+              </div>
+            </div>
+          )}
+
           <div
-            className={`editor-scroller view-${mode} ${isDraggingImage ? "is-dragging-image" : ""}`.trim()}
+            className={`editor-scroller view-${activeMode} ${isDraggingImage ? "is-dragging-image" : ""}`.trim()}
             onDragOver={handleEditorDragOver}
             onDragLeave={handleEditorDragLeave}
             onDrop={handleEditorDrop}
           >
-            {mode === "split" ? (
+            {activeMode === "split" ? (
               <div
                 className="split-workspace"
                 ref={splitRef}
@@ -1663,7 +1945,7 @@ export default function HomeClient({ initialView = "auto" }) {
                   />
                 </section>
               </div>
-            ) : mode === "preview" ? (
+            ) : activeMode === "preview" ? (
               <MarkdownPreview
                 content={deferredContent}
                 title={documentTitle}
@@ -1689,11 +1971,6 @@ export default function HomeClient({ initialView = "auto" }) {
                 </>
               )}
               {!isOnline && <span className="offline-pill">Offline — writing stays local</span>}
-            </span>
-            <span>
-              {content.length.toLocaleString()} characters <b>·</b>{" "}
-              {wordCount.toLocaleString()} words <b>·</b>{" "}
-              {mode === "split" ? "Split view" : mode === "preview" ? "Preview" : "Write"}
             </span>
           </footer>
         </section>
@@ -1821,6 +2098,15 @@ export default function HomeClient({ initialView = "auto" }) {
           currentUnsaved={content !== lastSavedContent.current}
           onClose={() => setIsCompareOpen(false)}
           onRestore={handleRestore}
+        />
+      )}
+      {isWhatIfCompareOpen && whatIf && (
+        <WhatIfCompare
+          baseContent={whatIf.base}
+          draftContent={whatIf.draft}
+          onClose={() => setIsWhatIfCompareOpen(false)}
+          onApply={applyWhatIfDraft}
+          onDiscard={discardWhatIf}
         />
       )}
       <article className="print-document markdown-body" ref={renderedMarkupRef}>

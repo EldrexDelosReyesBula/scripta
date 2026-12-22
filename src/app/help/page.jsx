@@ -88,7 +88,7 @@ export default function HelpPage() {
             <p>Not automatically. There is no remote copy, and clearing this site’s browser data removes local documents and history. Download a backup from <strong>Preferences → Backup and restore</strong> and import it later to restore your drafts, Trash, saved versions, and preferences.</p>
           </FaqItem>
           <FaqItem question="How do I back up or move all my Scripta data?">
-            <p>Open <strong>Preferences → Backup and restore</strong> and choose <strong>Download backup</strong>. The JSON file contains all drafts, trashed drafts, revision history, and preferences. On this or another device, choose <strong>Import backup</strong> in Preferences. Imported drafts are added, matching draft IDs are replaced by the backup copy, and existing unrelated drafts stay put.</p>
+            <p>Open <strong>Preferences → Backup and restore</strong> and choose <strong>Download .sc backup</strong> for the standard Scripta container. It contains all drafts, trashed drafts, revision history, and preferences, with optional gzip compression and a CRC32 integrity check; a plain <code>.json</code> download is also available for integrations and inspection. On this or another device, choose <strong>Import backup</strong> in Preferences to restore either format. Imported drafts are added, matching draft IDs are replaced by the backup copy, and existing unrelated drafts stay put.</p>
           </FaqItem>
           <FaqItem question="Why did my old draft appear after updating?">
             <p>Scripta can migrate the previous auto-recovery draft and deleted snippets into the new local document store on first run. The original browser data is not deleted by that migration.</p>
@@ -100,16 +100,16 @@ export default function HelpPage() {
         <h2><TextAlignCenter size={18} weight="duotone" /> Writing, images, and diagrams</h2>
         <div className="faq-list">
           <FaqItem question="Can I write without the preview?">
-            <p>Yes. Choose <strong>Write</strong> for the editor alone, <strong>Split</strong> for side-by-side, or <strong>Preview</strong> for the rendered view.</p>
+            <p>Yes. Plain prose starts in a simpler plain-writing view with the formatting toolbar hidden. Detected Markdown reveals <strong>Write</strong> for the editor alone, <strong>Split</strong> for side-by-side, or <strong>Preview</strong> for the rendered view. Use <strong>Formatting</strong> to show or hide the toolbar, or <strong>Markdown tools</strong> in a plain document to reveal the Markdown view controls.</p>
           </FaqItem>
           <FaqItem question="How do I add an image?">
-            <p>Use the image button in the toolbar, drag an image onto the editor, paste a copied image, or type Markdown image syntax. Local files are embedded in the document up to 8 MB; large pasted or embedded images are resized and re-encoded asynchronously to keep typing responsive. In the preview, hover or tap an image to change its size and alignment. In the editor, image lines show a small <code>[image]</code> pill, and very long source lines scroll horizontally instead of filling the pane.</p>
+            <p>Use the image button in the toolbar, drag an image onto the editor, paste a copied image, or type Markdown image syntax. Local files are embedded in the document up to 8 MB; large pasted or embedded images are resized and re-encoded asynchronously to keep typing responsive. In the preview, hover or tap an image to change its size and alignment. In the editor, image source is covered by a compact <code>[image]</code> pill that opens a preview panel; SVG images and inline <code>&lt;svg&gt;</code> blocks use a <code>[svg]</code> pill with read-only code, and very long source lines scroll horizontally instead of filling the pane.</p>
           </FaqItem>
           <FaqItem question="Where do local images go?">
             <p>A local image file is embedded in the document as a data URL and stays on this device. Remote image links are loaded from their host when the preview displays them.</p>
           </FaqItem>
           <FaqItem question="How do I use math, code blocks, and diagrams?">
-            <p>Wrap inline math in single dollar signs, display math in double dollar signs, and use a fenced code block with the language <code>mermaid</code> for diagrams. Diagrams render on the client and follow the light or dark theme. Code blocks longer than ten wrapped lines start folded in the preview; use <strong>Show all</strong> to open them and <strong>Show less</strong> to fold them again.</p>
+            <p>Wrap inline math in single dollar signs, display math in double dollar signs, and use a fenced code block with the language <code>mermaid</code> for diagrams. Diagrams render on the client and follow the light or dark theme; choose <strong>Expand</strong> for a larger view with zoom, Fit, and 100% controls. On touch screens, pinch to zoom and pan with one finger. Large diagrams also use a scrollable canvas. Code blocks show their language label and a <strong>Copy</strong> action; blocks longer than ten wrapped lines start folded in the preview, with <strong>Show all</strong> and <strong>Show less</strong> to toggle them.</p>
           </FaqItem>
           <FaqItem question="How do I align text or center a paragraph?">
             <p>Normal Markdown text is left-aligned. Open the toolbar <strong>More</strong> menu and choose <strong>Center text (HTML)</strong> to wrap the selection in <code>&lt;div align=&quot;center&quot;&gt;</code>. For right or justified alignment, wrap the block in <code>&lt;div align=&quot;right&quot;&gt;</code> or <code>&lt;p style=&quot;text-align: justify&quot;&gt;</code>. Table columns use <code>:---</code>, <code>:---:</code>, and <code>---:</code> in the separator row, and images have alignment controls in the preview. See <Link href="/guide/writing-and-formatting#text-alignment">text alignment in the guide</Link> for examples.</p>
@@ -121,10 +121,19 @@ export default function HelpPage() {
             <p>Select lines and press <code>Ctrl</code>/<code>⌘</code> + <code>Shift</code> + <code>8</code> for a bulleted list, <code>7</code> for a numbered list, or <code>9</code> for a quote. The toolbar buttons toggle the same prefixes. Keep one blank line before and after a list, use the same marker for neighboring bullets, and indent nested items. See <Link href="/guide/writing-and-formatting#bullet-and-list-tips">bullet and list tips</Link>.</p>
           </FaqItem>
           <FaqItem question="Is HTML allowed?">
-            <p>Limited HTML is allowed for simple layouts, alignment, and tables. Scripts, event handlers, iframes, unsafe URLs, and unsafe inline styles are removed. Local validated <code>data:image</code> URLs are allowed for embedded images.</p>
+            <p>Limited HTML is allowed for simple layouts, alignment, tables, figures, details, highlights, and semantic text. Safe layout and typography styles are filtered, and callouts use <code>&gt; [!NOTE]</code>, <code>[!TIP]</code>, <code>[!IMPORTANT]</code>, <code>[!WARNING]</code>, or <code>[!CAUTION]</code> blockquotes. Scripts, event handlers, iframes, forms, unsafe URLs, and unsafe inline styles are removed. Local validated <code>data:image</code> URLs are allowed for embedded images, and safe inline SVG blocks render as images.</p>
           </FaqItem>
           <FaqItem question="How do I see what changed?">
             <p>Hover or tap changed text in the editor to see when it last changed and which words were added or removed. Additions are green and removals are red. Inline change notes stay in the editor; the preview shows only the rendered document. Turn these notes on or off in <strong>Preferences → Writing aids → Inline change notes</strong>. Unsaved edits are compared with your latest saved revision.</p>
+          </FaqItem>
+          <FaqItem question="How do inline Markdown corrections work?">
+            <p>When Scripta spots common Markdown mistakes such as a heading without a space, an unclosed code fence, unbalanced bold markers, or a link missing its closing parenthesis, it underlines the text in the editor. Select the underline to see the line number, what is wrong, and a safe quick fix when one is available. Syntax inside fenced and inline code is left alone.</p>
+          </FaqItem>
+          <FaqItem question="How do links render?">
+            <p>Inline links are styled for reading. External links open in a new tab with <code>noopener noreferrer</code>, and a link on its own line becomes a compact card with its label, domain, and path. All link styling is computed locally from the URL, with no remote metadata, favicon, or preview requests.</p>
+          </FaqItem>
+          <FaqItem question="What is a what-if draft?">
+            <p>Select <strong>What if?</strong> above the editor or press <code>Ctrl</code>/<code>⌘</code> + <code>Alt</code> + <code>W</code> to start an alternate draft without changing your current one. The what-if copy keeps its own undo history. Use <strong>Compare</strong> to see both drafts with a focused word diff, then <strong>Apply</strong> to replace the current draft as an undoable edit or <strong>Discard</strong> to keep your original untouched.</p>
           </FaqItem>
           <FaqItem question="Can I change how the editor looks?">
             <p>Open <strong>Preferences</strong> from the gear icon to choose System, Light, or Dark theme, adjust writing size from 16 to 24 px, toggle inline change notes, turn on higher contrast, roomier reading, or reduced motion, and download or import a full backup. Choices stay on this device.</p>
@@ -138,6 +147,7 @@ export default function HelpPage() {
         <ul>
           <li><code>Ctrl</code>/<code>⌘</code> + <code>B</code> — bold; <code>I</code> — italic; <code>K</code> — link.</li>
           <li><code>Ctrl</code>/<code>⌘</code> + <code>S</code> — save now.</li>
+          <li><code>Ctrl</code>/<code>⌘</code> + <code>Alt</code> + <code>W</code> — start or compare a what-if draft.</li>
           <li><code>Ctrl</code>/<code>⌘</code> + <code>Z</code> — undo; add <code>Shift</code> or use <code>Ctrl</code>/<code>⌘</code> + <code>Y</code> — redo.</li>
           <li><code>Ctrl</code>/<code>⌘</code> + <code>Shift</code> + <code>7</code>, <code>8</code>, <code>9</code> — numbered list, bulleted list, quote.</li>
           <li><code>Escape</code> closes the More menu, history panel, dialogs, and popovers.</li>

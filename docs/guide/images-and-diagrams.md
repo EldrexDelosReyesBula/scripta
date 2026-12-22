@@ -36,11 +36,21 @@ when the preview displays them.
   the size and alignment toolbar. Changes update the Markdown source
   immediately. Dragging a size control keeps the aspect ratio when the image
   has both width and height set.
-- **Find images in the editor.** Lines containing image Markdown or an `<img>`
-  tag show a small `[image]` pill near the right edge of the editor. Select the
-  pill to jump to the image source. Very long source lines, such as embedded
-  image data URLs, scroll horizontally instead of wrapping into hundreds of
-  rows.
+- **Image and SVG pills in the editor.** Markdown image syntax and `<img>` tags
+  are covered by a compact `[image]` pill so base64 image data and source code
+  cannot be edited accidentally. Select the pill to open a preview panel, then
+  choose **Collapse** to return to the pill. SVG images, SVG data URLs, and
+  inline `<svg>` blocks use a `[svg]` pill whose panel shows the read-only SVG
+  code. Safe inline SVG blocks also render as images in the preview and exports.
+  Very long source lines, such as embedded image data URLs, scroll horizontally
+  instead of wrapping into hundreds of rows. Click outside the pill on the
+  source line to place the caret and continue typing above or below it; inserting
+  an image does not add extra blank lines around the source.
+- **Adjacent images stay separate.** Resizing or aligning an image writes an
+  HTML image tag and Scripta adds the blank line needed before the next block,
+  so an image immediately followed by another image still renders correctly.
+  When the same image source appears more than once, preview controls update the
+  specific image you clicked.
 
 ## Tables, code, and math
 
@@ -93,8 +103,15 @@ flowchart TD
 A diagram renders on the client and follows the page theme: light uses
 Mermaid's default theme and dark uses its dark theme. Scripta initializes
 Mermaid with strict security and SVG text labels, and scales diagrams to fit
-the preview width. If a diagram cannot be parsed, the preview shows the error
-message and the original code so you can fix the block.
+the preview width. Use **Expand** to open a larger view, then use **Zoom out**,
+**Zoom in**, **Fit**, and **100%** controls to inspect it. Large diagrams also
+open in a scrollable canvas in the preview; scroll or swipe inside the canvas
+to pan across wide or tall diagrams. On touch screens, pinch the expanded
+diagram to zoom, then pan with one finger. The zoom buttons remain available
+for precise control, and the expanded view respects phone safe areas.
+Printing and exports include the complete diagram without the zoom toolbar. If
+a diagram cannot be parsed, the preview shows the error message and the original
+code so you can fix the block.
 
 ### Customize Mermaid
 
