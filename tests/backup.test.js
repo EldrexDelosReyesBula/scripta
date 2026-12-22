@@ -99,5 +99,5 @@ test("describes and names backups", () => {
     exportedAt: "2026-12-22T00:00:00.000Z",
   });
   assert.equal(describeBackup(snapshot), "1 draft, 3 saved versions, 1 in Trash");
-  assert.equal(backupFilename(new Date("2026-12-22T00:00:00.000Z")), "scripta-backup-2026-12-22.json");
+  assert.equal(backupFilename(new Date("2026-12-22T00:00:00.000Z")), "scripta-backup-2026-12-22.sc");
 });
